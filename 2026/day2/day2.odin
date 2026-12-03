@@ -25,10 +25,6 @@ calc_distance :: proc(prog: []u8) -> (distance: int = 0) {
 	curr := color_map['r']
 	for ch in prog {
 		next := cast(int)ch
-		if next == curr {
-			distance += 6
-			continue
-		}
 		if next > curr {
 			distance += next - curr
 		}
