@@ -8,12 +8,60 @@ import "core:strings"
 input_str := #load("./day6_input", string)
 
 main :: proc() {
-	part1, part2: int
+	part1: int
+	part2: Vec2
 	adj := parse_adj()
 	coords, center := canonical_coord(adj)
 	part1 = center
+	c := [3]Vec2{coords[1], coords[2], coords[3]}
+	t := [3]Vec2{{47, 30}, {29, 59}, {56, 35}}
+	M := matrix_slove(c, t)
+	part2 = affine_transform(M, coords[2026])
 
-	fmt.printfln("part 1: %v\npart 2: %v", part1, part2)
+	fmt.printfln("part 1: %v\npart 2: %v,%v", part1, part2.x, part2.y)
+}
+AffineMatrix :: struct {
+	a, b, d, e: int, //
+	c, f:       int, //
+	det:        int, //determinant
+}
+affine_transform :: proc(M: AffineMatrix, v: Vec2) -> Vec2 {
+	a, b, d, e, c, f, det := **M
+	x, y := **v
+	return {x = (a * x + b * y + c) / det, y = (d * x + e * y + f) / det}
+
+}
+matrix_slove :: proc(c, t: [3]Vec2) -> (M: AffineMatrix) {
+	Mat2x2 :: struct {
+		a, b, d, e: int,
+	}
+	ConstB :: struct {
+		p, q: int,
+	}
+	det :: proc(A: Mat2x2) -> int {
+		a, b, d, e := **A
+		return a * e - b * d
+	}
+	c1, c2, c3 := **c
+	t1, t2, t3 := **t
+	B_ab := ConstB{t2.x - t1.x, t3.x - t1.x}
+	B_de := ConstB{t2.y - t1.y, t3.y - t1.y}
+	A := Mat2x2 {
+		a = c2.x - c1.x,
+		d = c3.x - c1.x,
+		b = c2.y - c1.y,
+		e = c3.y - c1.y,
+	}
+	M = {
+		a   = det({a = B_ab.p, d = B_ab.q, b = A.b, e = A.e}),
+		d   = det({a = B_de.p, d = B_de.q, b = A.b, e = A.e}),
+		b   = det({a = A.a, d = A.d, b = B_ab.p, e = B_ab.q}),
+		e   = det({a = A.a, d = A.d, b = B_de.p, e = B_de.q}),
+		det = det(A),
+	}
+	M.c = t1.x * M.det - (M.a * c1.x + M.b * c1.y)
+	M.f = t1.y * M.det - (M.d * c1.x + M.e * c1.y)
+	return
 }
 Corner :: struct {
 	using v: ^Vertex,

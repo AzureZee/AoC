@@ -1,0 +1,79 @@
+part1: 计算正方形网格任意一点坐标
+1: 使用 BFS 计算任意点到4个角的最短距离
+2:
+len := d[0][corners[1].id]
+S = len
+C00 = (0,0)     C10 = (S,0)
+C01 = (0,S)     C11 = (S,S)
+对任意灯 v = (x,y)，四个方程:
+d00 = x + y                      ← 到左下角
+d10 = (S-x) + y                  ← 到右下角
+d01 = x + (S-y)                  ← 到左上角
+d11 = (S-x) + (S-y)              ← 到右上角
+两个未知数 x,y 难搞, 但是注意到 d10&d01 各有(-x)&(-y)
+d00 + d01 = (x+y) + (x+S-y) = S + 2x => x = (d00 + d01 - S) / 2
+d00 + d10 = (x+y) + (S-x+y) = S + 2y => y = (d00 + d10 - S) / 2
+^------------------------------------------^ C00 on (0,0)
+d00 + x:d01/y:d10 - x:d10/y:d01 - d11 / 2 => now grid center on (0,0)
+
+part2: 求解变换矩阵
+
+| a b c | |x|   |p|    |a*x+b*y+c
+| d e f | |y| = |q| => |d*x+e*y+f
+| g h i | |1|   |1|    |
+g,h:=0 i:=1
+
+t2-t1 & t3-t1 消去c,f
+tx2-tx1:p2-p1=(x2-x1)a + (y2-y1)b
+tx3-tx1:p3-p1=(x3-x1)a + (y3-y1)b
+a ==> x
+b ==> y
+
+p <== p2-p1
+q <== p3-p1
+
+a <== x2-x1
+b <== y2-y1
+d <== x3-x1
+e <== y3-y1
+反转了, 要求解的列向量 x,y 变成原本的未知矩阵系数a,b 
+而矩阵现在是已知的a,b,d,e
+| a b | |x|   |p|    |a*x+b*y
+| d e | |y| = |q| => |d*x+e*y
+
+根据克莱默法则, 可得:
+(det: 行列式)
+x = det(A1)/det(A)
+y = det(A2)/det(A)
+
+det(A) =ae-bd
+       =(x2-x1)*(y3-y1)-(y2-y1)*(x3-x1)
+det(A1)=pe-qb
+       =(p2-p1)*(y3-y1)-(p3-p1)*(y2-y1)
+det(A2)=qa-pd
+       =(p3-p1)*(x2-x1)-(p2-p1)*(x3-x1)
+
+A = | a b |
+    | d e |
+
+A1  | p b |
+    | q e |
+
+A2  | a p |
+    | d q |
+
+同上
+ty2-ty1:q2-q1=(x2-x1)d + (y2-y1)e
+ty3-ty1:q3-q1=(x3-x1)d + (y3-y1)e
+
+求出原本的未知矩阵系数a,b,d,e后, 代入原先方程组求出c,f
+
+a*x+b*y+c
+=(det(A1)/det(A))*x + (det(A2)/det(A))*y + c = p
+= (detA1*(1/detA))*x + (detA2*(1/detA))*y + c = p
+= (detA1*x+detA2*y)/detA + c = p
+c = p * detA - (detA1*x+detA2*y)
+
+因此 a,b,d,e 可以表示为 x = det(A1) , 不做除法, 规避整数除法误差
+
+至此,得到完整变换矩阵, 便可得到id2026的坐标
